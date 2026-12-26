@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Imaza</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#07130f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Imaza">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+</head>
+<body class="intro">
+<canvas id="c" aria-label="Carte 3D de Niamey avec les taxis en direct"></canvas>
+<canvas id="m" aria-label="Carte de Niamey avec les taxis en direct" hidden></canvas>
+<img id="pic" alt="" hidden>
+<div id="labels" aria-hidden="true"></div>
+<div id="reps" aria-hidden="true"></div>
+<header id="top">
+  <button class="mark" data-a="home0" aria-label="Retour au menu principal"></button>
+  <nav id="tabs" aria-label="Point de vue"></nav>
+  <button id="auto" data-a="auto"></button>
+</header>
+<section id="client" class="phone" aria-label="Téléphone du client"></section>
+<section id="driver" class="phone" aria-label="Téléphone du chauffeur"></section>
+<main id="admin" hidden></main>
+<aside id="guard" hidden aria-live="polite"></aside>
+<section id="verrou" aria-label="Téléphone verrouillé" hidden></section>
+<button id="kadi" aria-live="polite" hidden></button>
+<div id="vue"><button id="mus" data-a="mus" aria-expanded="false"></button><button id="styl" data-a="pan:plans" aria-label="Choisir la carte"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></svg></button><button id="pose" data-a="reperer:" aria-label="Poser un repère"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11zM12 7v6M9 10h6"/></svg></button><span class="zoom"><button data-a="zoom:+" aria-label="Zoomer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button data-a="zoom:-" aria-label="Dézoomer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></span></div>
+<aside id="plans" hidden></aside>
+<section id="vol" aria-live="polite" hidden></section>
+<div id="cap" aria-live="polite"></div>
+<div id="tools"><button data-a="recenter" id="rec" hidden>Recentrer</button><button data-a="detour" id="devie" hidden>Simuler un détour</button><button data-a="fast" id="fast" hidden>Accélérer</button><button data-a="skip" id="skip" hidden>Arriver</button></div>
+<div id="real"><div></div></div>
+<div id="fil" role="group" aria-label="Niamey en ce moment"></div>
+<section id="intro">
+  <div>
+    <h1 id="slo" data-raw>Tafiya lafiya</h1>
+    <p><b id="sens" data-raw>Un trajet dans la paix.</b> Chaque voiture que tu vois rouler est identifiée : sa plaque, son chauffeur, ses notes.</p>
+    <div class="go">
+      <button class="pri" data-a="start:client" disabled id="go1">Commander un taxi</button>
+      <button class="sec" data-a="start:driver">Devenir chauffeur</button>
+      <button class="sec" data-a="start:admin">Tableau de bord</button>
+    </div>
+    <button class="play" data-a="start:auto"><i></i>Regarder la démonstration complète</button>
+    <button class="play tout" data-a="pan:visite"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></i>Toutes les fonctions, une par une</button>
+    <div class="ciel" id="ciel" role="group" aria-label="Lumière et météo"></div>
+    <p class="note" id="load">Chargement de la ville…</p>
+    <div class="opt"><span id="lg"></span><button data-a="pan:nom" id="nomb"></button><button data-a="pan:plans" id="lite"></button></div>
+  </div>
+</section>
+<p id="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© les contributeurs d’OpenStreetMap</a>, Overture, Copernicus <button data-a="pan:src">Toutes les sources</button></p>
+<aside id="son" hidden aria-label="Ambiance"></aside>
+<div id="toast" role="status"></div>
+<script src="sim.js"></script>
+<script src="ciel.js"></script>
+<script src="textes.js"></script>
+<script src="app.js"></script>
+<script src="pages.js"></script>
+</body>
+</html>
