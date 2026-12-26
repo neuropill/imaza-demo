@@ -58,11 +58,11 @@ const Heure = (() => {
 const Diapo = (() => {
   // Photo : cadrage sur ordinateur, sur téléphone, description
   const PHOTOS = {
-    'vue-ville': ['50% 60%', '66% 60%', 'Niamey vue du haut de la Grande Mosquée'], 'vue-fleuve': ['50% 40%', '78% 50%', 'Le fleuve Niger et le pont Kennedy'], 'vue-soir': ['50% 60%', '48% 60%', 'Le soleil se couche sur le fleuve Niger, à Niamey'], 'vue-nuit': ['60% 60%', '52% 60%', 'L’échangeur Mali Béro, la nuit'],
-    'acc-attente': ['50% 22%', '62% 0%', 'Une femme et un enfant devant un taxi, à Niamey'], 'acc-jour': ['0% 88%', '81% 100%', 'Un taxi blanc et rouge à l’ombre d’un arbre', '112%'],
-    'acc-matin': ['0% 92%', '92% 100%', 'Un taxi blanc et rouge au lever du soleil'], 'acc-soir': ['0% 92%', '100% 100%', 'Un taxi sur un pont, au coucher du soleil'], 'acc-nuit': ['0% 80%', '74% 100%', 'Un taxi la nuit, phares allumés', '112%'],
+    'vue-ville': ['50% 60%', '66% 60%', 'Niamey vue du haut de la Grande Mosquée'], 'vue-soir': ['50% 60%', '48% 60%', 'Le soleil se couche sur le fleuve Niger, à Niamey'],
+    'acc-attente': ['50% 22%', '62% 0%', 'Une femme et un enfant devant un taxi, à Niamey'], 'acc-jour': ['0% 88%', '70% 100%', 'Un taxi blanc et rouge à l’ombre d’un arbre', '112%'],
+    'acc-marche': ['0% 80%', '84% 100%', 'Un taxi le soir, devant un étal de fruits éclairé'], 'acc-matin': ['0% 92%', '78% 100%', 'Un taxi blanc et rouge au lever du soleil'], 'acc-soir': ['0% 92%', '88% 100%', 'Un taxi sur un pont, au coucher du soleil'], 'acc-nuit': ['0% 80%', '74% 100%', 'Un taxi la nuit, phares allumés', '112%'],
   };
-  const AUTRES = { matin: ['acc-matin'], jour: ['acc-jour', 'vue-ville', 'acc-attente'], nuages: ['vue-fleuve', 'acc-attente'], soir: ['acc-soir', 'vue-soir'], nuit: ['acc-nuit', 'vue-nuit'] };
+  const AUTRES = { matin: ['acc-matin'], jour: ['acc-jour', 'vue-ville', 'acc-attente'], nuages: ['acc-attente'], soir: ['acc-soir', 'vue-soir'], nuit: ['acc-marche', 'acc-nuit'] };
   const box = document.querySelector('#real'), cadre = box.firstElementChild, doux = matchMedia('(prefers-reduced-motion:reduce)');
   let nom = '', L = [], i = 0, tour = 0, minut = 0, plein = 0, relief = false;
   const attend = s => { clearTimeout(minut); minut = setTimeout(suite, s * 1000); };
@@ -95,6 +95,8 @@ const Musique = (() => {
     sahel: { n: 'Route du Sahel', L: 11, ac: [[40, 47, 52, 54, 59], [36, 48, 52, 55, 59], [33, 48, 52, 57, 59], [35, 47, 50, 54, 57]], mel: [52, 55, 57, 59, 62], dens: .45 },
     nuit: { n: 'Nuit calme', L: 13, ac: [[29, 48, 53, 55, 60], [34, 46, 53, 57, 60], [31, 46, 50, 53, 58], [36, 46, 52, 55, 58]], mel: [53, 55, 58, 60], dens: .28 },
   };
+  // Le haut-parleur d'un téléphone ne rend rien sous 400 Hz : on y joue une octave plus haut, un peu plus clair et plus fort
+  const TEL = matchMedia('(pointer:coarse)').matches, OCT = TEL ? 12 : 0, CLAIR = TEL ? 2.3 : 1;
   const NOMS = Object.keys(AIRS); let ctx, bus, voie, timer, air = 'fleuve', bar = 0, next = 0, seed = 7, duck = 0;
   let set = { mode: 'varie', air: 'fleuve', vol: .3 }; try { set = { ...set, ...JSON.parse(localStorage.getItem('musique2') || '{}') }; if (!AIRS[set.air]) set.air = 'fleuve'; } catch { /* réglage non gardé */ }
   const save = () => { try { localStorage.setItem('musique2', JSON.stringify(set)); } catch { /* idem */ } };
@@ -107,15 +109,15 @@ const Musique = (() => {
   function accord(c, out, id, b, t) {
     const A = AIRS[id], [bas, ...hauts] = A.ac[b % A.ac.length], L = A.L;
     son(c, out, bas, t, .17, 1.8, L * 1.4, 'sine', 300); son(c, out, bas + 12, t, .07, 2, L * .8, 'triangle', 260);
-    hauts.forEach((m, i) => { const p = (i - 1.5) * .3; son(c, out, m, t + i * .12, .075, L * .36, L * 1.35, 'triangle', 620, -5, p); son(c, out, m, t + i * .12, .05, L * .42, L * 1.35, 'sawtooth', 340, 6, -p); });
-    let prev = -1; for (let k = 1; k < 7; k++) if (rnd() < A.dens * (b < 1 ? .3 : 1)) { const i = Math.floor(rnd() * A.mel.length), m = A.mel[i === prev ? (i + 1) % A.mel.length : i]; prev = i; const u = t + L * k / 7 + rnd() * .12, q = (rnd() - .5) * .6; son(c, out, m, u, .085 + rnd() * .03, .05, 3.6, 'sine', 900, 0, q); son(c, out, m + 12, u, .012, .03, 1.2, 'sine', 900, 0, q); }
+    hauts.forEach((m, i) => { const p = (i - 1.5) * .3; son(c, out, m + OCT, t + i * .12, .075, L * .36, L * 1.35, 'triangle', 620 * CLAIR, -5, p); son(c, out, m + OCT, t + i * .12, .05, L * .42, L * 1.35, 'sawtooth', 340 * CLAIR, 6, -p); });
+    let prev = -1; for (let k = 1; k < 7; k++) if (rnd() < A.dens * (b < 1 ? .3 : 1)) { const i = Math.floor(rnd() * A.mel.length), m = A.mel[i === prev ? (i + 1) % A.mel.length : i]; prev = i; const u = t + L * k / 7 + rnd() * .12, q = (rnd() - .5) * .6; son(c, out, m + OCT, u, .085 + rnd() * .03, .05, 3.6, 'sine', 900 * CLAIR, 0, q); son(c, out, m + OCT + 12, u, .012, .03, 1.2, 'sine', 900 * CLAIR, 0, q); }
     return L;
   }
   function sortie(c) { // tout est arrondi : plus rien au-dessus de 1 100 Hz, longue résonance douce
-    const i = c.createGain(), l1 = c.createBiquadFilter(), l2 = c.createBiquadFilter(), co = c.createDynamicsCompressor(), v = c.createGain(), r = c.createConvolver(), w = c.createGain(), n = Math.round(c.sampleRate * 3.2), ir = c.createBuffer(2, n, c.sampleRate); [l1, l2].forEach(f => { f.type = 'lowpass'; f.frequency.value = 1100; f.Q.value = .5; });
+    const i = c.createGain(), l1 = c.createBiquadFilter(), l2 = c.createBiquadFilter(), co = c.createDynamicsCompressor(), v = c.createGain(), r = c.createConvolver(), w = c.createGain(), n = Math.round(c.sampleRate * 3.2), ir = c.createBuffer(2, n, c.sampleRate); [l1, l2].forEach(f => { f.type = 'lowpass'; f.frequency.value = 1100 * CLAIR; f.Q.value = .5; });
     for (let q = 0; q < 2; q++) { const d = ir.getChannelData(q); let z = 0; for (let k = 0; k < n; k++) { z = z * .8 + (rnd() * 2 - 1) * .2; d[k] = z * Math.min(1, k / 900) * Math.pow(1 - k / n, 2.6); } } r.buffer = ir; w.gain.value = .5; i.connect(l1).connect(l2); l2.connect(co); l2.connect(r); r.connect(w).connect(co); co.connect(v).connect(c.destination); return { i, v };
   }
-  const gain = v => v * v * 1.1;
+  const gain = v => TEL ? Math.pow(v, 1.15) : v * v * 1.1;
   const niveau = (s = .5) => { if (bus) bus.v.gain.setTargetAtTime(set.mode === 'off' ? 0 : gain(set.vol) * (1 - duck), ctx.currentTime, s); };
   const ouvre = () => { if (voie) { const o = voie; o.gain.setTargetAtTime(0, ctx.currentTime, .5); setTimeout(() => o.disconnect(), 3000); } voie = ctx.createGain(); voie.connect(bus.i); };
   function boucle() {
@@ -123,12 +125,12 @@ const Musique = (() => {
     while (next < ctx.currentTime + .6) { next += accord(ctx, voie, air, bar, next); if (++bar >= 12 && set.mode === 'varie') { bar = 0; air = NOMS[(NOMS.indexOf(air) + 1) % NOMS.length]; next += 2; api.change?.(); } }
   }
   function start() {
-    if (set.mode === 'off') return; try { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); bus = sortie(ctx); bus.v.gain.value = 0; air = set.air; ouvre(); } if (ctx.state === 'suspended' && !document.hidden) ctx.resume(); if (!timer) timer = setInterval(boucle, 200); niveau(1.5); } catch { set.mode = 'off'; }
+    if (set.mode === 'off') return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; /* iPhone : jouer aussi en mode silencieux */ if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); bus = sortie(ctx); bus.v.gain.value = 0; air = set.air; ouvre(); } if (ctx.state !== 'running' && !document.hidden) ctx.resume(); if (!timer) timer = setInterval(boucle, 200); niveau(1.5); } catch { set.mode = 'off'; }
   }
   const stop = () => { niveau(.25); clearInterval(timer); timer = null; if (ctx) setTimeout(() => { if (!timer) ctx.suspend(); }, 1200); };
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (timer) ctx.resume(); });
   const api = {
-    AIRS, start, get set() { return set; }, get air() { return air; }, get on() { return !!timer; },
+    AIRS, start, eveille() { if (set.mode !== 'off' && (!timer || ctx?.state !== 'running')) start(); }, get etat() { return ctx?.state; }, get set() { return set; }, get air() { return air; }, get on() { return !!timer; },
     mode(m) { set.mode = m; save(); m === 'off' ? stop() : start(); }, choisir(a) { set.air = air = a; bar = 0; next = 0; if (set.mode === 'off') set.mode = 'une'; save(); if (ctx) ouvre(); start(); }, volume(v) { set.vol = v; save(); niveau(.1); }, duck(b) { if (b !== duck) { duck = b; niveau(); } },
     async rendu(id, s = 20) { const c = new OfflineAudioContext(2, 44100 * s, 44100), o = sortie(c); o.v.gain.value = gain(.3); let t = .05, b = 0; while (t < s - .3) t += accord(c, o.i, id, b++, t); return c.startRendering(); },
   };
@@ -178,7 +180,7 @@ const Pluie = (() => {
       const s = cx.createBufferSource(), f = cx.createBiquadFilter(); s.buffer = b; s.loop = true; s.loopEnd = 4 - 2000 / cx.sampleRate; f.type = 'lowpass'; f.frequency.value = 2100; sortie = cx.createGain(); sortie.gain.value = 0; s.connect(f).connect(sortie).connect(cx.destination); s.start(); regle();
     } catch { cx = null; }
   }
-  function regle() { if (!cx) return; const m = Musique.set, v = on && m.mode !== 'off' && !document.hidden ? m.vol * m.vol * (Kadi.dit || musique.voix ? .1 : .42) : 0; sortie.gain.setTargetAtTime(v, cx.currentTime, on ? .9 : .3); if (v && cx.state === 'suspended') cx.resume(); }
+  function regle() { if (!cx) return; const m = Musique.set, v = on && m.mode !== 'off' && !document.hidden ? m.vol * m.vol * (Kadi.dit || musique.voix ? .1 : .42) : 0; sortie.gain.setTargetAtTime(v, cx.currentTime, on ? .9 : .3); if (v && cx.state !== 'running') cx.resume(); }
   function pose() { document.body.classList.toggle('pluvieux', on); if (on && !raf) { if (!perle) image(); taille(); cv.hidden = false; t0 = performance.now(); raf = requestAnimationFrame(dessine); } if (typeof World3 !== 'undefined') World3.pluie?.(on); if (typeof World2 !== 'undefined') World2.pluie?.(on); }
   addEventListener('resize', () => { if (raf) taille(); }); document.addEventListener('visibilitychange', regle); addEventListener('click', () => bruit(), true);
   return { get on() { return on; }, mets(b) { if (on === b) return; on = b; pose(); bruit(); }, pose, regle };

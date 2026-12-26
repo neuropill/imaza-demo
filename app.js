@@ -444,8 +444,9 @@ A.lum = c => { Heure.choisir(c); if (c === 'auto' || c === 'jour' || Meteo.choix
 setInterval(() => { Meteo.pose(); if (S.role === 'intro') up(); }, 300000);
 Object.assign(A, A0);
 Musique.change = () => musique();
-addEventListener('pointerdown', () => { if (!Musique.on) Musique.start(); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#son').hidden) { A.mus(); $('#mus').focus(); } else if (!Musique.on) Musique.start(); });
+// Sur iPhone, le son ne démarre que dans un vrai toucher terminé (pas au moment où le doigt se pose), et il faut le relancer après un appel
+for (const g of ['touchend', 'click', 'pointerup']) addEventListener(g, () => Musique.eveille(), { capture: true, passive: true });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#son').hidden) { A.mus(); $('#mus').focus(); } else Musique.eveille(); });
 function suPic(src, own) { const u = S.su; u.pic = src; u.picOk = false; up(); setTimeout(() => { if (u.pic !== src) return; u.picOk = true; if (own) me().photos.unshift(src); up(); }, 1300); }
 function signup(p) { S.su = { plate: p, step: 0, k: 0, on: true }; S.me = 0; S.dv = 'su'; up(); }
 addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (e.isTrusted && S.auto && !b.closest('#guard,#tabs,#auto')) autoT = -4; if (b.tagName !== 'A') e.preventDefault(); const [k, ...r] = b.dataset.a.split(':'); A[k]?.(...r); });
