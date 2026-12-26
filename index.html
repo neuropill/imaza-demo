@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Imaza</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Figtree:wght@400;500;600;700&family=Unbounded:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -12,7 +12,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Imaza">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
@@ -44,20 +44,17 @@
 <section id="intro">
   <div>
     <h1 id="slo" data-raw>Tafiya lafiya</h1>
-    <p><b id="sens" data-raw>Un trajet dans la paix.</b> Chaque voiture que tu vois rouler est identifiée : sa plaque, son chauffeur, ses notes.</p>
+    <p><b id="sens" data-raw>Un trajet dans la paix.</b> <span>Chaque voiture que tu vois rouler est identifiée : sa plaque, son chauffeur, ses notes.</span></p>
     <div class="go">
       <button class="pri" data-a="start:client" disabled id="go1">Commander un taxi</button>
       <button class="sec" data-a="start:driver">Devenir chauffeur</button>
       <button class="sec" data-a="start:admin">Tableau de bord</button>
     </div>
-    <button class="play" data-a="start:auto"><i></i>Regarder la démonstration complète</button>
-    <button class="play tout" data-a="pan:visite"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></i>Toutes les fonctions, une par une</button>
-    <div class="ciel" id="ciel" role="group" aria-label="Lumière et météo"></div>
+    <div class="menus" id="menus"></div>
     <p class="note" id="load">Chargement de la ville…</p>
-    <div class="opt"><span id="lg"></span><button data-a="pan:nom" id="nomb"></button><button data-a="pan:plans" id="lite"></button></div>
   </div>
 </section>
-<p id="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© les contributeurs d’OpenStreetMap</a>, Overture, Copernicus <button data-a="pan:src">Toutes les sources</button></p>
+<p id="credit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© les contributeurs d’OpenStreetMap</a><span>, Overture, Copernicus</span> <button data-a="pan:src">Toutes les sources</button></p>
 <aside id="son" hidden aria-label="Ambiance"></aside>
 <div id="toast" role="status"></div>
 <script src="sim.js"></script>

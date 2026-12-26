@@ -369,3 +369,21 @@ claude-share{display:none;--claude-background:#0b1c17;--claude-color:#f3f6ee;--c
 .kd.m{background:#ff8a2a;color:#1a0d02}.gam .moto[aria-pressed=true]{box-shadow:0 0 0 3px var(--pan),0 0 0 6px #ff8a2a}.gam button{min-height:92px;padding-top:46px}.parc.moto button{background:var(--pan2);box-shadow:none}.parc.moto strong{color:var(--ink)}
 .zero{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;width:100%;text-align:left;padding:12px 16px;border-radius:18px;background:var(--pan2);font-size:15px;margin:0 0 10px}.zero .i{width:20px;height:20px;color:var(--v,#2fe58c)}.zero b{color:#2fe58c}.z0{color:#2fe58c;font-weight:700}.zero0{display:grid;place-items:center;gap:6px;padding:22px 16px;border-radius:24px;background:#2fe58c;color:#04140c;margin:14px 0;text-align:center;font-weight:600}.zero0 b{font:700 60px/1 Unbounded,sans-serif;letter-spacing:-.04em}
 .box.w .lien{color:#3a1500;font-weight:600}
+
+/* Accueil dégagé : la photo d'abord, les réglages dans trois petits menus (la personne, 26-12 22:09) */
+.menus{display:flex;gap:8px;margin-top:10px}.menus button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 13px;border-radius:16px;background:#0b1c17c4;font-weight:600;font-size:15px;white-space:nowrap}.menus .i{width:18px;height:18px;flex:none}.menus .i:last-child{width:15px;height:15px;opacity:.7;transition:transform .2s;margin-left:auto}.menus [aria-expanded=true]{background:var(--ink);color:var(--on)}.menus [aria-expanded=true] .i:last-child{transform:rotate(180deg)}
+#plans.dr{right:auto;width:max-content;min-width:200px;max-width:calc(100vw - 24px);padding:6px;border-radius:22px;z-index:9;display:grid;gap:2px;animation:pop .2s ease-out}#plans.dr[hidden]{display:none}#plans.dr button{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:16px;font-weight:600;font-size:16px;text-align:left;width:100%}#plans.dr .i{width:20px;height:20px;flex:none}#plans.dr button>.i:last-child:not(:first-child){margin-left:auto}#plans.dr [aria-checked=true]{background:var(--pan2)}
+:root{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sh:env(safe-area-inset-top,0px)}
+@media(max-width:760px) and (orientation:portrait){
+ #intro{padding-bottom:calc(36px + max(6px,var(--sb)));background:linear-gradient(#07130f00 calc(100% - 330px - var(--sb)),#07130fe6 calc(100% - 190px - var(--sb)))}#intro h1{font-size:clamp(34px,10vw,42px)}
+ #intro>div{width:100%}#intro #load,#intro>div>p>span,.intro #credit span{display:none}#intro>div>p:not(.note){display:block;margin:4px 0 14px}#intro>div>p:has(#sens:empty){margin:0 0 8px}
+ #intro .menus{gap:6px}#intro .menus button{flex:1 1 auto;padding:0 10px;gap:6px;font-size:14.500px}#intro .menus button .i:first-child{width:16px;height:16px}.intro #credit{bottom:max(8px,var(--sb));font-size:12px;background:none!important;padding:0}#credit button{min-height:0}
+ #real>div,#pic{height:calc(100% - 215px - var(--sb))}#real::after{inset:auto 0 0;height:calc(400px + var(--sb));background:linear-gradient(#07130f00,#07130f 188px)}
+ .foot{padding-bottom:max(16px,var(--sb))}.body:last-child{padding-bottom:calc(10px + var(--sb))}.reduit .phone{max-height:calc(206px + var(--sb))}
+ .pose .phone{transform:translateY(calc(100% - 64px - var(--sb)))}#vol{bottom:calc(12px + var(--sb))}#verrou{padding-bottom:calc(18px + var(--sb))}#admin{padding-bottom:calc(50px + var(--sb));margin-top:var(--sh)}
+ #top{padding-top:calc(8px + var(--sh))}#fil,#vue,.intro #vue,#tools,#kadi,#toast,#guard,#plans:not(.enbas):not(.dr),#son{margin-top:var(--sh)}.phone.tall{max-height:calc(100% - 68px - var(--sh))}#plans,#plans.grand,.intro #plans.grand,.intro #plans,#son,.intro #son{max-height:calc(100% - 72px - var(--sh) - var(--sb))}
+ .intro #top::before{content:"";position:absolute;inset:0 0 auto;height:calc(var(--sh)*1.6);background:linear-gradient(#07130f99,#07130f00);z-index:-1}
+}
+@media(max-width:760px) and (max-height:600px) and (orientation:portrait){.intro #vue{display:flex;flex-direction:row}}
+@media(max-width:360px){#intro .menus button{padding:0 8px;font-size:14px;gap:5px}}
+@media(orientation:landscape){#top{padding-inline:max(10px,var(--sl)) max(10px,var(--sr))}#intro>div{margin-inline:var(--sl) var(--sr)}#client,#driver,#guard,#vue,#son,#vol{margin-inline:var(--sl) var(--sr)}}

@@ -162,14 +162,27 @@ function panneau(k = '') { panOuvert = panOuvert === k ? '' : k; if (k) $('#son'
 const CARTES = { futur: ['Futuriste', 'La ville en lumière et en relief'], sat: ['Satellite', 'Les vraies images de Niamey, en relief'], norm: ['Normale', 'Un plan simple, qui consomme peu'] };
 const carte = () => World?.style2 === 'sat' ? 'sat' : World?.lite ? 'norm' : 'futur';
 const BAS = ['rep'];
+// Petits menus de l'accueil : ils s'ouvrent au-dessus de leur bouton et laissent la photo visible
+const DEROULE = ['ciel', 'lg', 'plus'];
+const lumieres = () => [['lum:auto', I.heure, 'Auto', Heure.choix === 'auto' && Meteo.choix === 'auto'], ['lum:jour', I.soleil, 'Soleil', Heure.choix === 'jour' && Meteo.choix === 'clair'], ['lum:nuit', I.lune, 'Nuit', Heure.choix === 'nuit'], ['meteo:nuages:1', I.nuage, 'Nuages', Meteo.choix === 'nuages'], ['meteo:pluie:1', I.pluie, 'Pluie', Meteo.choix === 'pluie']];
+const deroule = k => (k === 'ciel' ? lumieres() : k === 'lg' ? Object.keys(LANG).map(l => ['lang:' + l, '', `<span data-raw>${LANG[l]}</span>`, S.lang === l])
+  : [['start:auto', I.play, 'Regarder la démonstration'], ['pan:visite', I.grille, 'Toutes les fonctions'], ['pan:plans', I.layers, 'La carte'], ['pan:nom', I.star, 'Nom de l’appli']]).map(([a, i, n, on]) => `<button data-a="${a}"${k === 'plus' ? '' : ` role="menuitemradio" aria-checked="${!!on}"`}>${i}<span>${n}</span>${on ? I.check : ''}</button>`).join('');
+function poseMenu(e) {
+  const b = $(`#menus [data-a="pan:${panOuvert}"]`)?.getBoundingClientRect(); if (!b) return;
+  const l = Math.max(12, Math.min(b.left, innerWidth - 12 - e.offsetWidth)), haut = b.top > innerHeight / 2;
+  e.style.left = l + 'px'; e.style.top = haut ? 'auto' : b.bottom + 8 + 'px'; e.style.bottom = haut ? innerHeight - b.top + 8 + 'px' : 'auto';
+}
+addEventListener('click', e => { if (DEROULE.includes(panOuvert) && e.isTrusted && !e.target.closest('#plans,#menus')) panneau(); });
+addEventListener('resize', () => { if (DEROULE.includes(panOuvert)) panneau(); });
 function outils() {
   const e = $('#plans'); $('#vue').hidden = S.lock || !!S.guard && !small() && S.role !== 'intro'; $('#styl').setAttribute('aria-expanded', panOuvert === 'plans'); $('#pose').setAttribute('aria-pressed', !!S.pose); $('#pose').hidden = S.role === 'admin' || S.role === 'intro' || S.vol != null; document.body.classList.toggle('pose', !!S.pose);
-  e.hidden = !panOuvert; e.classList.toggle('grand', panOuvert === 'visite'); e.classList.toggle('enbas', BAS.includes(panOuvert)); if (!panOuvert) { e.dataset.h = ''; return; }
-  const h = panOuvert === 'plans' ? `<div class="bar"><h2 style="margin:0">La carte</h2><button class="ib" data-a="pan:" aria-label="Fermer">${I.x}</button></div><div class="vues">${Object.entries(CARTES).map(([k, [n]]) => `<button data-a="style:${k}" aria-pressed="${k === carte()}"><img src="photos/plan-${k}.jpg" alt="" width="148" height="104"><b>${n}</b></button>`).join('')}</div><p class="dim sm" style="margin:0 0 6px">${CARTES[carte()][1]}.</p><button class="row" data-a="survol:0">${I.monde}<div><b>Survol de Niamey</b><br><span class="dim sm">La mosquée, le stade, le fleuve, vus du ciel</span></div></button><button class="row" data-a="reperer:">${I.pin}<div><b>Poser un repère</b><br><span class="dim sm">Ou garde le doigt appuyé sur la carte</span></div></button>`
+  e.hidden = !panOuvert; e.classList.toggle('grand', panOuvert === 'visite'); e.classList.toggle('enbas', BAS.includes(panOuvert)); const dr = DEROULE.includes(panOuvert); e.classList.toggle('dr', dr); if (!dr) e.style.cssText = ''; $$('#menus button').forEach(b => b.setAttribute('aria-expanded', b.dataset.a === 'pan:' + panOuvert)); if (!panOuvert) { e.dataset.h = ''; return; }
+  const h = dr ? deroule(panOuvert) : panOuvert === 'plans' ? `<div class="bar"><h2 style="margin:0">La carte</h2><button class="ib" data-a="pan:" aria-label="Fermer">${I.x}</button></div><div class="vues">${Object.entries(CARTES).map(([k, [n]]) => `<button data-a="style:${k}" aria-pressed="${k === carte()}"><img src="photos/plan-${k}.jpg" alt="" width="148" height="104"><b>${n}</b></button>`).join('')}</div><p class="dim sm" style="margin:0 0 6px">${CARTES[carte()][1]}.</p><button class="row" data-a="survol:0">${I.monde}<div><b>Survol de Niamey</b><br><span class="dim sm">La mosquée, le stade, le fleuve, vus du ciel</span></div></button><button class="row" data-a="reperer:">${I.pin}<div><b>Poser un repère</b><br><span class="dim sm">Ou garde le doigt appuyé sur la carte</span></div></button>`
     : panOuvert === 'rep' ? panRep() : panOuvert === 'visite' ? visite() : panOuvert === 'nom' ? panNom()
     : panOuvert === 'src' ? `<div class="bar"><h2 style="margin:0">Sources</h2><button class="ib" data-a="pan:" aria-label="Fermer">${I.x}</button></div>${SOURCES.map(([n, t, u]) => `<p class="regle sm"><b>${n} :</b> <span>${t}</span>${u ? ` <a href="${u}" target="_blank" rel="noopener">Voir ↗</a>` : ''}</p>`).join('')}<details class="regle sm"><summary><b>Voitures en 3D</b> <span>Modèles CC BY 4.0, repeints et allégés pour Imaza</span></summary>${AUTEURS.map(([n, a, u]) => `<p class="sm" data-raw>${n}, ${a} <a href="https://sketchfab.com/3d-models/${u}" target="_blank" rel="noopener">↗</a></p>`).join('')}<p class="sm"><a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0 ↗</a></p></details>`
     : '';
   if (e.dataset.h !== h + S.lang) { e.dataset.h = h + S.lang; e.innerHTML = h; trDom(e); }
+  if (dr) poseMenu(e);
 }
 
 // --- Repère posé sur la carte, « Chez moi », lieux favoris -----------------------------------------
@@ -207,13 +220,13 @@ addEventListener('keydown', e => { if (/^(INPUT|TEXTAREA)$/.test(e.target.tagNam
 function accueil() {
   $$('.mark').forEach(m => { const h = (S.role === 'intro' ? '' : I.back) + `<span>${marque()}</span>`; if (m.dataset.h !== h) { m.dataset.h = h; m.innerHTML = h; } }); document.title = S.app;
   $('#slo').textContent = SLOGAN[0]; const se = S.lang === 'ha' ? '' : tr(SLOGAN[1]) + '.'; if ($('#sens').textContent !== se) $('#sens').textContent = se;
-  const C = $('#ciel'), ch = [['lum:auto', I.heure, 'Auto', Heure.choix === 'auto' && Meteo.choix === 'auto'], ['lum:jour', I.soleil, 'Soleil', Heure.choix === 'jour' && Meteo.choix === 'clair'], ['lum:nuit', I.lune, 'Nuit', Heure.choix === 'nuit'], ['meteo:nuages:1', I.nuage, 'Nuages', Meteo.choix === 'nuages'], ['meteo:pluie:1', I.pluie, 'Pluie', Meteo.choix === 'pluie']].map(([a, i, n, on]) => `<button data-a="${a}" aria-pressed="${on}">${i}<span>${n}</span></button>`).join(''); if (C.dataset.h !== ch + S.lang) { C.dataset.h = ch + S.lang; C.innerHTML = ch; trDom(C); }
+  const [, ic, n] = lumieres().find(l => l[3]) || lumieres()[0], M = $('#menus'), h = [['ciel', ic, n, 'Lumière et météo'], ['lg', I.monde, `<span data-raw>${LANG[S.lang]}</span>`, 'Langue'], ['plus', I.grille, 'Découvrir', 'Découvrir']].map(([k, i, t, l]) => `<button data-a="pan:${k}" aria-haspopup="true" aria-expanded="${panOuvert === k}" aria-label="${l}">${i}<span>${t}</span>${I.bas}</button>`).join('');
+  if (M.dataset.h !== h + S.lang) { M.dataset.h = h + S.lang; M.innerHTML = h; trDom(M); }
   // Bande qui défile en haut de l'accueil : la météo, puis quelques chiffres de la ville. Le contenu est doublé pour boucler sans saut.
   const Fi = $('#fil'), m = Meteo.lu(), pu = (i, t) => `<span class="pu">${i}<span>${t}</span></span>`, L = [];
   if (Meteo.choix === 'auto') L.push(`<span class="pu te">${m.c > 3 ? I.pluie : m.c > 1 ? I.nuage : ['jour', 'matin'].includes(Heure.lu().ph) ? I.soleil : I.lune}<b data-raw>${m.t} °C</b><span>${Meteo.texte()}</span></span>`);
   L.push(pu(I.taxi, 'Chaque chauffeur est identifié'), pu(I.pin, 'Les vraies rues de Niamey'), pu(I.layers || I.plans || I.pin, '15 000 bâtiments'), pu(I.pin, '11 000 arbres'), pu(I.star, `${Sim.PLACES.length + Sim.LANDMARKS.length} lieux connus`), pu(I.phone, 'Les hôpitaux, en un appel'), pu(veh, `${VILLES.length} villes en bus`));
   const hf = L.join(''); if (Fi.dataset.h !== hf + S.lang) { Fi.dataset.h = hf + S.lang; Fi.innerHTML = `<div><div>${hf}</div><div aria-hidden="true">${hf}</div></div>`; trDom(Fi); }
-  $('#nomb').innerHTML = `<span>Nom :</span> <b data-raw>${S.app}</b>`;
 }
 Object.assign(A, {
   pan: k => panneau(k), nom: n => { S.app = n; up(); },
@@ -487,6 +500,8 @@ const visite = () => `<div class="bar"><h2 style="margin:0">Toutes les fonctions
   A.voir = k => { if (!S.ready || !SCENES[k]) return say('Chargement de la ville…'); visite.y = $('#plans').scrollTop; neuf(); S.visite = true; SCENES[k](); up(); admin.force = false; };
   // La flèche de retour ramène à la liste tant qu'on ne l'a pas fermée
   const { home0, start, pan } = A; A.home0 = () => { home0(); if (S.visite) { panOuvert = 'visite'; up(); $('#plans').scrollTop = visite.y || 0; } }; A.start = r => { S.visite = false; start(r); }; A.pan = k => { if (!k) S.visite = false; pan(k); };
+  // Un choix dans un petit menu le referme
+  for (const n of ['lang', 'lum', 'meteo']) { const f = A[n]; A[n] = (...a) => { if (DEROULE.includes(panOuvert)) panOuvert = ''; const r = f(...a); outils(); return r; }; }
 }
 
 // Survol : la caméra passe d'un grand lieu à l'autre ; un toucher suffit pour y aller en taxi.
