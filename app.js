@@ -356,15 +356,28 @@ const LV = {
 function live() { $$('[data-l]').forEach(e => { const v = tr(String(LV[e.dataset.l]())); if (e.textContent !== v) e.textContent = v; }); const n = $('#noshow'); if (n && S.wait >= DEPART && n.disabled) { n.disabled = false; n.textContent = tr(`Partir, client absent (${CFA(perte().net)} pour toi)`); }
   $$('.suivi').forEach(e => e.style.setProperty('--p', avance() + '%')); $$('.chrono').forEach(e => { e.style.setProperty('--w', Math.min(100, S.wait / DEPART * 100) + '%'); e.dataset.k = S.wait < 120 ? 0 : S.wait < DEPART - 60 ? 1 : 2; }); const tu = $('.turn') && ['approach', 'ride'].includes(S.ph) && turn(); if (tu) $$('.turn').forEach(e => { e.dataset.s = tu.s; }); $('#rec').hidden = !World.ok || !World.manual || S.role === 'intro'; }
 
+// L'accueil : chaque passage sur la carte montre autre chose, de près. La première fois on arrive de loin ;
+// ensuite on suit une voiture du type qu'on vient de voir en photo, ou on descend sur un lieu connu.
+const REPOS = 300000; // sans toucher l'écran pendant 5 min, la carte de l'accueil s'arrête
+let vueVille = null, nVille = 0;
+function sceneVille(photo) {
+  if (!World.ok) return;
+  const n = nVille++, genre = /^lux/.test(photo) ? t => t.lux : /^part/.test(photo) ? t => t.kind === 'part' && !t.lux : /^moto/.test(photo) ? t => t.kind === MOTO : t => t.kind === 'taxi';
+  const lieux = [[584, 265, .4], [2262, 893, .55], [-705, -530, 2.6], [-330, 1456, -1.1]];
+  const L = Sim.T.filter(t => genre(t) && t.online && !t.suspended && !t.full), R = L.filter(t => t.path), t = (R.length ? R : L)[n % ((R.length || L.length) || 1)];
+  if (n && n % 4 !== 2 && t) vueVille = { k: 'chase', i: t.i, p: .72 };
+  else { const [x, y, yaw] = lieux[(n >> 1) % lieux.length]; vueVille = { k: 'zoom', x, y, yaw, i: t?.i, de: n ? 800 : 2400, a: 52, pitch: .36, n }; } // on finit sur une voiture qui roule
+  camera(); World.jump();
+}
 function camera() {
   if (!World.ok) return; const w = innerWidth, h = innerHeight; let m;
-  if (S.vol != null) { const { x, y, dist, pitch, yaw } = VOL[S.vol]; m = { k: 'vol', x, y, dist, pitch, yaw }; } else if (S.role === 'intro') m = { k: 'fly' }; else if (S.role === 'admin') m = { k: 'city' };
+  if (S.vol != null) { const { x, y, dist, pitch, yaw } = VOL[S.vol]; m = { k: 'vol', x, y, dist, pitch, yaw }; } else if (S.role === 'intro') m = vueVille || { k: 'fly' }; else if (S.role === 'admin') m = { k: 'city' };
   else if ((S.cv === 'profile' || S.dv === 'page') && (S.role === 'client' || wide())) m = { k: 'show', i: S.cv === 'profile' ? S.sel : S.me };
   else if (S.dv === 'su') m = S.su.step ? { k: 'show', i: S.me } : { k: 'fly' };
   else if (S.ph === 'approach') m = { k: 'near', i: S.taxi }; else if (['arrived', 'bad', 'code', 'photo'].includes(S.ph)) m = { k: 'show', i: S.taxi }; else if (S.ph === 'ride') m = { k: 'chase', i: S.taxi };
   else if (S.dest && S.box && !['home', 'done', 'colis'].includes(S.ph)) m = { k: 'route', box: S.box, f: wide() ? Math.min(1, (w - 860) / 700) : small() ? .85 : .9 }; else m = { k: 'home', x: HERE.x, y: HERE.y };
   World.setMode(m); const p = S.role === 'client' || S.role === 'driver' ? $('#' + S.role) : null; let x = 0, y = 0;
-  if (p && !wide()) { if (couche()) x = p.offsetWidth / 2 + 5; else if (small()) y = -(Math.min(p.offsetHeight, h * .74)) / 2 + 26; else x = 202; } if (S.role === 'admin') y = -h * .24; if (S.guard && !small() && S.role !== 'admin') y = 150; if (S.vol != null) { x = 0; y = -h * (w > 760 ? .07 : .13); } World.setFree(x, y);
+  if (S.role === 'intro' && !wide() && small()) y = -h * .25; if (p && !wide()) { if (couche()) x = p.offsetWidth / 2 + 5; else if (small()) y = -(Math.min(p.offsetHeight, h * .74)) / 2 + 26; else x = 202; } if (S.role === 'admin') y = -h * .24; if (S.guard && !small() && S.role !== 'admin') y = 150; if (S.vol != null) { x = 0; y = -h * (w > 760 ? .07 : .13); } World.setFree(x, y);
 }
 
 // La carte se recentre quand le panneau d'un téléphone a fini de se déplier
@@ -510,7 +523,7 @@ let touche0 = 0, geste0 = -1e9; const vu = () => { touche0 = performance.now(); 
 ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(k => addEventListener(k, vu, { passive: true, capture: true }));
 for (const c of ['#c', '#m']) { $(c).addEventListener('wheel', () => { geste0 = performance.now(); }, { passive: true }); $(c).addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') geste0 = performance.now(); }, { passive: true }); }
 const occupe = () => S.taxi != null || S.auto || S.auto3 || S.vol != null || S.ph === 'ask' || S.cv === 'call' || S.dv === 'call' || !!Kadi.dit;
-const cadence = now => now - geste0 < 1200 && !small() ? 16 : occupe() || now - touche0 < 20000 ? 33 : now - touche0 < 120000 ? 50 : 0;
+const cadence = now => now - geste0 < 1200 && !small() ? 16 : occupe() || now - touche0 < 20000 ? 33 : now - touche0 < 120000 ? 50 : S.role === 'intro' && now - touche0 < REPOS ? 50 : 0;
 const World3x = c => { if (typeof World3 !== 'undefined') World3.cible = c; };
 function loop(now) {
   if (manualClock) return; requestAnimationFrame(loop); const cible = cadence(now), gap = now - prev; if (!cible) { prev = now; return; } if (gap < cible - 4) return; prev = now; World3x(cible); const dt = Math.min(.06, gap / 1000 || .016);

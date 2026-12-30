@@ -68,7 +68,7 @@ const Rendu = (() => {
     [hdr, re, ...bl].forEach(t => t?.dispose()); const w = Math.max(2, Math.round(W * pr)), h = Math.max(2, Math.round(H * pr)); hdr = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: niv > 0 ? 4 : 2 });
     re = new T.WebGLRenderTarget(w >> 1, h >> 1, { type: T.HalfFloatType, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); bl = []; for (let i = 0, a = w >> 1, b = h >> 1; i < 6 && b > 6; i++, a >>= 1, b >>= 1) bl.push(new T.WebGLRenderTarget(a, b, { type: T.HalfFloatType, depthBuffer: false })); S.fin.uniforms.rs.value.set(W, H);
   }
-  function taille(w, h) { W = w; H = h; pr = Math.min(devicePixelRatio || 1, [.8, 1, 1.25, 1.5][niv]); R.setPixelRatio(pr); R.setSize(W, H, false); cibles(); }
+  function taille(w, h) { W = w; H = h; pr = Math.min(devicePixelRatio || 1, [.8, 1, 1.25, 1.5][niv] * (Math.min(w, h) < 600 ? 4 / 3 : 1)); R.setPixelRatio(pr); R.setSize(W, H, false); cibles(); }
   const qualite = n => { if (n === niv) return; const o = niv; niv = n; if ((n < 2) !== (o < 2)) ombres(n < 2 ? 1024 : 2048); taille(W, H); };
   // Où est le soleil à l'écran : z = force de l'éblouissement, w = 1 s'il peut être caché par un immeuble (il est dans l'image)
   const sv = new T.Vector3(), vd = new T.Vector3();

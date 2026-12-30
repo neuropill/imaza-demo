@@ -54,33 +54,36 @@ const Heure = (() => {
   }
   return { soleil, lune, dessine, phase, lu, il, montre, plus, pose, get choix() { return choix; }, choisir: c => { choix = c; try { localStorage.lumiere = c; } catch {} pose(true); } };
 })();
-// L'accueil alterne les photos de la lumière du moment, puis la ville en 3D ; le taxi 1040 passe toujours en premier
+// L'accueil : une photo, la carte, puis un autre type de véhicule (taxi, luxe, particulier, moto) ; le taxi 1040 passe toujours en premier
 const Diapo = (() => {
   // Photo : cadrage sur ordinateur, sur téléphone, description
   const PHOTOS = {
-    'vue-ville': ['50% 60%', '66% 60%', 'Niamey vue du haut de la Grande Mosquée'], 'vue-soir': ['50% 60%', '48% 60%', 'Le soleil se couche sur le fleuve Niger, à Niamey'],
     'acc-attente': ['50% 22%', '62% 0%', 'Une femme et un enfant devant un taxi, à Niamey'], 'acc-jour': ['0% 88%', '70% 100%', 'Un taxi blanc et rouge à l’ombre d’un arbre', '112%'],
-    'acc-marche': ['0% 80%', '84% 100%', 'Un taxi le soir, devant un étal de fruits éclairé'], 'acc-matin': ['0% 92%', '78% 100%', 'Un taxi blanc et rouge au lever du soleil'], 'acc-soir': ['0% 92%', '88% 100%', 'Un taxi sur un pont, au coucher du soleil'], 'acc-nuit': ['0% 80%', '74% 100%', 'Un taxi la nuit, phares allumés', '112%'],
+    'acc-marche': ['0% 80%', '84% 100%', 'Un taxi le soir, devant un étal de fruits éclairé'], 'acc-matin': ['0% 92%', '78% 100%', 'Un taxi blanc et rouge au lever du soleil'], 'acc-soir': ['0% 92%', '88% 100%', 'Un taxi sur un pont, au coucher du soleil'],
+    'lux-1': ['50% 80%', '66% 100%', 'Une berline de luxe noire devant un hôtel, en fin de journée'], 'lux-2': ['50% 70%', '73% 100%', 'Un grand 4x4 de luxe blanc devant le portail d’une villa, le soir'],
+    'part-1': ['50% 70%', '71% 100%', 'Une voiture de particulier grise à l’ombre d’un neem'], 'part-2': ['50% 80%', '66% 100%', 'Une voiture de particulier bleue dans un quartier calme'],
+    'moto-1': ['50% 75%', '58% 100%', 'Une moto avec ses deux casques, sous un arbre'], 'moto-2': ['50% 75%', '55% 100%', 'Une moto avec ses deux casques, le soir'],
   };
-  const AUTRES = { matin: ['acc-matin'], jour: ['acc-jour', 'vue-ville', 'acc-attente'], nuages: ['acc-attente'], soir: ['acc-soir', 'vue-soir'], nuit: ['acc-marche', 'acc-nuit'] };
+  const TAXI2 = { matin: 'acc-matin', jour: 'acc-jour', nuages: 'acc-attente', soir: 'acc-soir', nuit: 'acc-marche' };
+  const liste = k => { const P = ['accueil' + (k === 'soir' ? '' : '-' + k), 'lux-1', 'part-1', 'moto-1', TAXI2[k], 'lux-2', 'part-2', 'moto-2']; return relief ? P.flatMap(p => [p, 'ville']) : P; };
   const box = document.querySelector('#real'), cadre = box.firstElementChild, doux = matchMedia('(prefers-reduced-motion:reduce)');
   let nom = '', L = [], i = 0, tour = 0, minut = 0, plein = 0, relief = false;
   const attend = s => { clearTimeout(minut); minut = setTimeout(suite, s * 1000); };
   const suite = () => doux.matches || document.hidden || !document.body.classList.contains('intro') || document.querySelector('#plans:not([hidden])') ? attend(3) : va(i + 1);
   async function va(n) {
     i = n % L.length; const k = L[i], moi = ++tour; clearTimeout(minut);
-    if (k === 'ville') { box.classList.add('off'); return attend(14); }
+    if (k === 'ville') { if (performance.now() - touche0 > REPOS) return va(i + 1); sceneVille(L[(i || L.length) - 1]); box.classList.add('off'); return attend(10); }
     const p = PHOTOS[k], im = new Image(); im.alt = p ? p[2] : 'Un taxi blanc et rouge dans une rue de Niamey'; im.className = p ? '' : 'mille'; if (p) { im.style.setProperty('--p', p[0]); im.style.setProperty('--m', p[1]); im.style.setProperty('--w', p[3] || '100%'); }
     im.src = `photos/${k}.jpg`; try { await im.decode(); } catch { if (moi === tour) { if (L.length > 1) L.splice(i--, 1); attend(1); } return; } if (moi !== tour) return;
     cadre.append(im); im.offsetWidth; im.classList.add('on'); if (box.classList.contains('off')) { box.classList.remove('off'); plein = performance.now() + 2600; }
-    setTimeout(() => { while (cadre.firstChild !== im && im.parentNode) cadre.firstChild.remove(); }, 1900); attend(9);
+    setTimeout(() => { while (cadre.firstChild !== im && im.parentNode) cadre.firstChild.remove(); }, 1900); attend(7);
   }
   // Une autre lumière, un autre écran ou une autre carte : la série change, la ville reste affichée si on la regardait
   function serie(k = nom, vue) {
-    const un = 'accueil' + (k === 'soir' ? '' : '-' + k), N = [un, ...AUTRES[k], ...(relief ? ['ville'] : [])]; if (vue === undefined && N.join() === L.join()) return;
-    const ville = vue || L[i] === 'ville' && relief; nom = k; L = N; va(ville ? L.length - 1 : 0);
+    const N = liste(k); if (vue === undefined && N.join() === L.join()) return;
+    const ville = vue || L[i] === 'ville' && relief; nom = k; L = N; va(ville ? L.indexOf('ville') : 0);
   }
-  return { serie, carte: (r, vue) => { relief = r; if (r && !vue) { plein = performance.now() + 2500; L.push('ville'); } else serie(nom, vue); }, ville: () => { if (relief) serie(nom, true); }, couvre: () => !box.classList.contains('off') && document.body.classList.contains('intro') && performance.now() > plein };
+  return { serie, carte: (r, vue) => { relief = r; if (r && !vue) { plein = performance.now() + 2500; const k = L[i]; L = liste(nom); i = Math.max(0, L.indexOf(k)); } else serie(nom, vue); }, ville: () => { if (relief) serie(nom, true); }, couvre: () => !box.classList.contains('off') && document.body.classList.contains('intro') && performance.now() > plein };
 })();
 Heure.pose(); setInterval(() => Heure.pose(), 30000); addEventListener('resize', () => Heure.pose(true));
 
