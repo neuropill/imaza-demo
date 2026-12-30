@@ -395,7 +395,11 @@ function order(i) {
   S.pref = null; if (!S.dest) { S.cv = null; return go('home'); } const t = Sim.T[i]; S.taxi = S.me = i; S.mode = t.mode; S.base = tarif(t); S.paye = S.urg ? 0 : S.base; S.don = don(S.base); if (S.don) { S.bon.sol -= S.don; S.bon.n--; } S.perdu = S.ecart = S.detour = null; S.minute = 0; S.nots = []; S.wait = 0; S.typed = ''; S.speed = 1; S.stars = [5, 5, 5, 5]; S.dstars = [5, 5, 5]; S.dRated = false; S.esc ||= { svc: S.svc }; S.esc.amt = S.paye; S.pay = S.esc.svc; S.litige = false; S.saved = false; S.dv = null; S.code = String(1000 + (i * 1733 + S.rides.length * 911 + 3207) % 9000);
   S.away = Math.hypot(t.x - HERE.x, t.y - HERE.y) * 1.3; if (World.ok) { const p = Sim.node(S.a); World.wave(...p); } go('ask');
 }
-function prepay(i) { if (!S.dest) { S.pref = +i; S.cv = null; go('home'); return say('Maintenant, dis où tu veux aller'); } S.want = +i; S.cv = null; S.bon.on = false; go('payin'); }
+function prepay(i) { if (!S.dest) { S.pref = +i; S.cv = null; go('home'); versDestination(); return say('Maintenant, dis où tu veux aller'); } S.want = +i; S.cv = null; S.bon.on = false; go('payin'); }
+// « Choisir où aller » : la liste remonte jusqu'au titre « Où aller ? », pas jusqu'aux véhicules
+function versDestination() {
+  requestAnimationFrame(() => { const q = $('#lq'), b = q?.closest('.body'), t = q?.parentElement.previousElementSibling; if (b && t) b.scrollTop += t.getBoundingClientRect().top - b.getBoundingClientRect().top - 4; });
+}
 function accept() { const t = taxi(), r = Sim.send(t, S.a); if (!r) return cancel(); S.loin0 = r.len; S.proche = S.vuLock = false; S.chat = [['d', 'Bonjour, je suis en route.']]; if (World.ok) { World.setRoute(r, t.mode === 's' ? 0x2fe58c : 0xff8a2a); World.setPin(...Sim.node(S.a)); } go('approach'); }
 function dcancel() { const es = S.esc, n = taxi().name.split(' ')[0], id = S.dest, m = S.mode, old = S.taxi; cancel(); setDest(id); S.mode = m; const nx = around(m).find(q => q.t.i !== old); if (nx) { S.esc = es; order(nx.t.i); say(`${n} ne peut pas venir. On demande à un autre taxi, ton argent reste bloqué.`); } else say(`${n} ne peut pas venir. Choisis un autre taxi.`); }
 function cancel(m) { if (S.don) { S.bon.sol += S.don; S.bon.n++; S.don = 0; } const t = S.taxi != null && taxi(); if (t) Sim.free(t); S.taxi = S.esc = S.ecart = S.detour = null; S.lock = false; if (S.ph !== 'home') Kadi.tais(); S.guard = S.guard === 'alert' ? 'alert' : null; clearRoute(); S.dest = null; go('home'); if (m) say(m); }
